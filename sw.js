@@ -1,6 +1,6 @@
 // Service worker minimal : l'app reste utilisable hors ligne après une première visite.
-const CACHE = "revision-2026-12-23T18:47:46.445Z";
-const SHELL = ["/", "/index.html", "/app.js", "/app.css", "/manifest.webmanifest", "/icons/icon.svg"];
+const CACHE = "revision-he-arc-2026-12-23T18:52:44Z";
+const SHELL = ["./", "./index.html", "./app.js", "./app.css", "./manifest.webmanifest", "./icons/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -9,7 +9,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("revision-he-arc-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -28,10 +28,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (aGarder(res)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("/index.html", copy)); }
+          if (aGarder(res)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("./index.html", copy)); }
           return res;
         })
-        .catch(() => caches.match("/index.html"))
+        .catch(() => caches.match("./index.html"))
     );
     return;
   }
